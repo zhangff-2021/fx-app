@@ -1,0 +1,19 @@
+#
+all :
+	@echo "#########################################"
+	@echo "#  Building AesCrypto Api ......          #"
+	@echo "#########################################"
+	make;
+	make install;
+
+install:
+	@echo "#########################################"
+	@echo "#  Installing AesCrypto Api ......        #"
+	@echo "#########################################"
+	make install;
+
+clean:
+	@echo "#########################################"
+	@echo "#  Cleaning AesCrypto Api ......          #"
+	@echo "#########################################"
+	make clean;

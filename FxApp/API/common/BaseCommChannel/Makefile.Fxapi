@@ -1,0 +1,17 @@
+all :
+	@echo "############################################"
+	@echo "#  Building base comm channel api ......   #"
+	@echo "############################################"
+	make -f Makefile.linux;
+
+install:
+	@echo "############################################"
+	@echo "#  Installing base comm channel api ...... #"
+	@echo "############################################"
+	make -f Makefile.linux install;
+
+clean:
+	@echo "############################################"
+	@echo "#  Cleaning base comm channel api ......   #"
+	@echo "############################################"
+	make -f Makefile.linux clean;

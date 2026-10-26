@@ -1,0 +1,10 @@
+#
+all :
+	make;
+	make install;
+
+install:
+	make install;
+
+clean:
+	make clean;

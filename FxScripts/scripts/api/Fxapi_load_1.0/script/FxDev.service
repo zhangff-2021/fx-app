@@ -1,0 +1,14 @@
+[Unit]
+Description=service FxDev management
+
+[Service]
+Type=forking
+LimitCORE=infinity
+PIDFile=/usr/local/FxDev/var/run/monitor.pid
+ExecStartPre=-/bin/sh -c 'install -c -d /corefile && echo "1" > /proc/sys/kernel/core_uses_pid && echo "/corefile/core-%%e-%%p-%%t" > /proc/sys/kernel/core_pattern && export ZLOG_PROFILE_ERROR=/tmp/zlog.error.log'
+ExecStart=/usr/local/FxDev/bin/monitor
+ExecStop=/bin/kill -TERM $MAINPID
+ExecReload=/bin/kill -HUP $MAINPID
+
+[Install]
+WantedBy=multi-user.target

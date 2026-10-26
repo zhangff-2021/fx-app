@@ -1,0 +1,31 @@
+#
+# Makefile for base redis api
+#
+
+CC = gcc
+INCLUDE_PATH=-I../include -I$(FX_INSTALL_PATH)include/
+LIBRARY_PATH=
+
+OBJECTS = redis_api.o 
+TARGETS	= libCommonRedisApi.a
+
+all : $(TARGETS)
+
+$(TARGETS): $(OBJECTS)
+	ar rc $@ $?
+	ranlib $@
+
+.c.o:
+	$(CC) -c -g -std=c99 -pedantic -D_DB_MYSQL -fPIC \
+	-Wall -W -Wundef -Wno-long-long -O3 $(MYSQL_CFLAGS) \
+	$(INCLUDE_PATH) $< -o $@
+
+install:
+	install -c -d $(FX_INSTALL_PATH)include/
+	install -c -d $(FX_INSTALL_PATH)lib/
+	install -c -p $(TARGETS) $(FX_INSTALL_PATH)lib/
+	install -c -p *.h $(FX_INSTALL_PATH)include/
+	install -c -p ../include/*.h $(FX_INSTALL_PATH)include/
+
+clean:
+	rm -f $(TARGETS) $(OBJECTS)

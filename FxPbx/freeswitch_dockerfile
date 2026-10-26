@@ -1,0 +1,191 @@
+FROM centos:7.4.1708
+ENV WORK_DIR /usr/local/freeswitch
+ENV LD_LIBRARY_PATH /usr/local/freeswitch/lib:/usr/lib64
+RUN mkdir -p $WORK_DIR
+
+RUN echo "Asia/shanghai" > /etc/timezone
+RUN rm -f /etc/localtime;ln -s /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+
+# Fix CentOS 7.4 EOL: switch yum repos to vault
+RUN sed -i 's/mirrorlist=/#mirrorlist=/g' /etc/yum.repos.d/CentOS-*.repo && \
+    sed -i 's|#baseurl=http://mirror.centos.org|baseurl=http://vault.centos.org|g' /etc/yum.repos.d/CentOS-*.repo && \
+    yum clean all && yum makecache
+
+# Runtime dependencies only (FreeSWITCH already compiled on host)
+RUN yum install -y openssl libcurl libxml2 sqlite pcre zlib \
+    unixODBC mysql-connector-odbc lua ncurses libedit freetype \
+    libjpeg libtiff libsndfile libvorbis libogg libtheora \
+    speex gd fontconfig postgresql-libs && \
+    yum clean all
+
+COPY package/libwebsockets.so.13 /usr/lib64
+COPY package/libuv.so.1.0.0 /usr/lib64
+COPY package/librabbitmq.so.4.3.0 /usr/lib64
+COPY package/odbc.ini /etc/odbc.ini
+COPY package/my.cnf /etc/my.cnf
+
+# libwebsockets depends on libuv; both files must be present in the build context.
+RUN ln -s /usr/lib64/libwebsockets.so.13 /usr/lib64/libwebsockets.so
+RUN ln -s /usr/lib64/libuv.so.1.0.0 /usr/lib64/libuv.so.1
+RUN ln -s /usr/lib64/libuv.so.1.0.0 /usr/lib64/libuv.so
+RUN ln -s /usr/lib64/librabbitmq.so.4.3.0 /usr/lib64/librabbitmq.so
+RUN ln -s /usr/lib64/librabbitmq.so.4.3.0 /usr/lib64/librabbitmq.so.4
+
+RUN mkdir -p $WORK_DIR/bin
+COPY freeswitch-1.6.19/.libs/freeswitch $WORK_DIR/bin/freeswitch
+COPY freeswitch-1.6.19/fs_cli $WORK_DIR/bin/fs_cli
+COPY package/start.sh $WORK_DIR/bin/start.sh
+
+RUN mkdir -p $WORK_DIR/certs
+RUN mkdir -p $WORK_DIR/db
+RUN mkdir -p $WORK_DIR/fonts
+RUN mkdir -p $WORK_DIR/grammar
+RUN mkdir -p $WORK_DIR/htdocs
+RUN mkdir -p $WORK_DIR/images
+RUN mkdir -p $WORK_DIR/log
+RUN mkdir -p $WORK_DIR/recordings
+RUN mkdir -p $WORK_DIR/run
+RUN mkdir -p $WORK_DIR/scripts
+RUN mkdir -p $WORK_DIR/sounds
+RUN mkdir -p $WORK_DIR/var
+
+RUN mkdir -p $WORK_DIR/lib
+COPY freeswitch-1.6.19/.libs/libfreeswitch.a $WORK_DIR/lib/libfreeswitch.a
+COPY freeswitch-1.6.19/libfreeswitch.la      $WORK_DIR/lib/libfreeswitch.la
+COPY freeswitch-1.6.19/.libs/libfreeswitch.so.1.0.0 $WORK_DIR/lib/libfreeswitch.so.1.0.0
+RUN ln -s $WORK_DIR/lib/libfreeswitch.so.1.0.0 $WORK_DIR/lib/libfreeswitch.so.1
+RUN ln -s $WORK_DIR/lib/libfreeswitch.so.1.0.0 $WORK_DIR/lib/libfreeswitch.so
+
+RUN mkdir -p $WORK_DIR/conf
+COPY package/conf $WORK_DIR/conf
+
+RUN mkdir -p $WORK_DIR/include
+RUN mkdir -p $WORK_DIR/include/freeswitch
+COPY freeswitch-1.6.19/src/include $WORK_DIR/include/freeswitch
+COPY freeswitch-1.6.19/libs/libteletone/src/libteletone.h $WORK_DIR/include/freeswitch/
+COPY freeswitch-1.6.19/libs/libteletone/src/libteletone_generate.h $WORK_DIR/include/freeswitch/
+COPY freeswitch-1.6.19/libs/libteletone/src/libteletone_detect.h $WORK_DIR/include/freeswitch/
+COPY freeswitch-1.6.19/libs/libtpl-1.5/src/tpl.h $WORK_DIR/include/freeswitch/
+
+RUN mkdir -p $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_ai_stream/.libs/mod_ai_stream.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_ai_stream/mod_ai_stream.la $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_amqp/.libs/mod_amqp.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_amqp/mod_amqp.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/codecs/mod_amr/.libs/mod_amr.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/codecs/mod_amr/mod_amr.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/codecs/mod_b64/.libs/mod_b64.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/codecs/mod_b64/mod_b64.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_cdr_csv/.libs/mod_cdr_csv.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_cdr_csv/mod_cdr_csv.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_cdr_sqlite/.libs/mod_cdr_sqlite.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_cdr_sqlite/mod_cdr_sqlite.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_commands/.libs/mod_commands.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_commands/mod_commands.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/loggers/mod_console/.libs/mod_console.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/loggers/mod_console/mod_console.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_db/.libs/mod_db.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_db/mod_db.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_dptools/.libs/mod_dptools.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_dptools/mod_dptools.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_enum/.libs/mod_enum.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_enum/mod_enum.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_esf/.libs/mod_esf.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_esf/mod_esf.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_event_socket/.libs/mod_event_socket.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/event_handlers/mod_event_socket/mod_event_socket.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_expr/.libs/mod_expr.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_expr/mod_expr.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_fifo/.libs/mod_fifo.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_fifo/mod_fifo.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_fsv/.libs/mod_fsv.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_fsv/mod_fsv.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/codecs/mod_g723_1/.libs/mod_g723_1.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/codecs/mod_g723_1/mod_g723_1.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/codecs/mod_g729/.libs/mod_g729.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/codecs/mod_g729/mod_g729.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/codecs/mod_h26x/.libs/mod_h26x.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/codecs/mod_h26x/mod_h26x.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_hash/.libs/mod_hash.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_hash/mod_hash.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/formats/mod_local_stream/.libs/mod_local_stream.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/formats/mod_local_stream/mod_local_stream.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/loggers/mod_logfile/.libs/mod_logfile.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/loggers/mod_logfile/mod_logfile.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_loopback/.libs/mod_loopback.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_loopback/mod_loopback.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/languages/mod_lua/.libs/mod_lua.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/languages/mod_lua/mod_lua.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/formats/mod_native_file/.libs/mod_native_file.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/formats/mod_native_file/mod_native_file.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/formats/mod_png/.libs/mod_png.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/formats/mod_png/mod_png.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_rtc/.libs/mod_rtc.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_rtc/mod_rtc.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/say/mod_say_en/.libs/mod_say_en.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/say/mod_say_en/mod_say_en.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/formats/mod_sndfile/.libs/mod_sndfile.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/formats/mod_sndfile/mod_sndfile.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_sofia/.libs/mod_sofia.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_sofia/mod_sofia.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_spandsp/.libs/mod_spandsp.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_spandsp/mod_spandsp.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/loggers/mod_syslog/.libs/mod_syslog.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/loggers/mod_syslog/mod_syslog.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/formats/mod_tone_stream/.libs/mod_tone_stream.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/formats/mod_tone_stream/mod_tone_stream.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/asr_tts/mod_unimrcp/.libs/mod_unimrcp.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/asr_tts/mod_unimrcp/mod_unimrcp.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/applications/mod_valet_parking/.libs/mod_valet_parking.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/applications/mod_valet_parking/mod_valet_parking.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_verto/.libs/mod_verto.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/endpoints/mod_verto/mod_verto.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_cdr/.libs/mod_xml_cdr.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_cdr/mod_xml_cdr.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_rpc/.libs/mod_xml_rpc.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_rpc/mod_xml_rpc.la $WORK_DIR/mod
+
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_scgi/.libs/mod_xml_scgi.so $WORK_DIR/mod
+COPY freeswitch-1.6.19/src/mod/xml_int/mod_xml_scgi/mod_xml_scgi.la $WORK_DIR/mod
+
+#COPY freeswitch_docker_start.sh /scripts/
+#COPY freeswitch_docker_stop.sh /scripts/
+
+RUN chmod a+x /usr/local/freeswitch/bin/start.sh
+CMD ["/bin/bash","/usr/local/freeswitch/bin/start.sh"]

@@ -1,0 +1,17 @@
+all :
+	@echo "#########################################"
+	@echo "#  Building base redis_api ......       #"
+	@echo "#########################################"
+	make -f Makefile.linux;
+
+install:
+	@echo "#########################################"
+	@echo "#  Installing base redis_api......      #"
+	@echo "#########################################"
+	make -f Makefile.linux install;
+
+clean:
+	@echo "#########################################"
+	@echo "#  Cleaning base redis_api ......       #"
+	@echo "#########################################"
+	make -f Makefile.linux clean;

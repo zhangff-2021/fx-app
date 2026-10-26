@@ -1,0 +1,29 @@
+apache2±àÒë»·¾³²¿Êð²½Öè£º
+
+sed -i "s@http://.*archive.ubuntu.com@http://repo.huaweicloud.com@g" /etc/apt/sources.list && sed -i "s@http://.*security.ubuntu.com@http://repo.huaweicloud.com@g" /etc/apt/sources.list  && apt-get update
+
+apt-get install uuid-dev -y
+apt-get install gcc g++ cmake make  -y
+
+apt-get install autoconf libtool automake -y
+
+1.Ö´ÐÐ autoreconf -ivf
+
+2.É¾³ý-Werror
+
+3. ÐÞ¸ÄMakefile.Fxapi (É¾³ýrabbitMQ)
+4. BuildFxapi.sh É¾³ý-Werror
+
+apt-get install libssl-dev mysql-client -y
+
+apt-get install libmysqlclient-dev -y
+
+apt-get install libcurl4-openssl-dev -y
+
+apt-get install apache2-dev -y
+
+apt-get install libxml2-dev -y
+
+apt-get install libzip-dev  -y
+
+apt-get install libidn11-dev 

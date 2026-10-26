@@ -1,0 +1,24 @@
+#
+# Makefile for modules
+
+BUILD_PATH= ./base ./main
+
+all:
+	@echo "#######################################################"
+	@echo "#  Building modules......  #"
+	@echo "#######################################################"
+	install -c -p include/*.h $(FX_INSTALL_PATH)include
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi; done
+
+install: 
+	@echo "#######################################################"
+	@echo "#  Installing modules......#"
+	@echo "#######################################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+clean:
+	@echo "#######################################################"
+	@echo "#  Cleaning modules......  #"
+	@echo "#######################################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi clean; done
+

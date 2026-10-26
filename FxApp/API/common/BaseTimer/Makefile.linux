@@ -1,0 +1,28 @@
+#
+# Makefile for base timer
+#
+
+CC = gcc
+INCLUDE_PATH=-I../include -I../BaseRbTree
+LIBRARY_PATH=
+
+OBJECTS = BaseTimer.o
+TARGETS	= libCommonBaseTimer.a
+
+all : $(TARGETS)
+
+$(TARGETS) : $(OBJECTS)
+	ar rc $@ $?
+	ranlib $@
+
+.c.o:
+	$(CC) -c -fPIC -Wall -W -Wundef -Wno-long-long -Wunused-parameter -O3 $(MYSQL_CFLAGS) $(INCLUDE_PATH) $< -o $@
+
+install:
+	install -c -d $(FX_INSTALL_PATH)include/
+	install -c -d $(FX_INSTALL_PATH)lib/
+	install -c -p $(TARGETS) $(FX_INSTALL_PATH)lib/
+	install -c -p *.h $(FX_INSTALL_PATH)include/
+
+clean:
+	rm -f $(TARGETS) $(OBJECTS)

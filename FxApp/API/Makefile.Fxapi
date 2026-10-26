@@ -1,0 +1,16 @@
+#
+# Makefile
+#
+
+FX_BUILD_PATH=./3rd-Party ./common ./Fxapi
+
+all:
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi; done
+
+install:
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+clean:
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi clean; done
+
+

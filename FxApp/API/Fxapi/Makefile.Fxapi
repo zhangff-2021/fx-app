@@ -1,0 +1,17 @@
+#
+# Makefile for projects version 0.1
+#
+
+## APP ./lib ./DbAccessModule ./RAMS ./PXMS ./ACMS ./PCMS ./CCMS ./CIMS ./VCMS ./GCMS ./GWMS ./ECMS
+## API ./lib ./modules
+FX_BUILD_PATH=./lib ./DbAccessModule ./RAMS ./PXMS ./ACMS ./PCMS ./CCMS ./CIMS ./VCMS ./GCMS ./GWMS ./ECMS
+
+all:
+	install -c -p include/*.h $(FX_INSTALL_PATH)/include
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi; done
+
+install:
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+clean:
+	set -e; for i in $(FX_BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi clean; done

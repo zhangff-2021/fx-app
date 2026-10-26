@@ -1,0 +1,17 @@
+all :
+	@echo "############################################"
+	@echo "#  Building BaseTimer api ......           #"
+	@echo "############################################"
+	make -f Makefile.linux;
+
+install:
+	@echo "############################################"
+	@echo "#  Installing BaseTimer api ......         #"
+	@echo "############################################"
+	make -f Makefile.linux install;
+
+clean:
+	@echo "############################################"
+	@echo "#  Cleaning BaseTimer api ......           #"
+	@echo "############################################"
+	make -f Makefile.linux clean;

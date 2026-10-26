@@ -1,0 +1,5 @@
+FROM ubuntu/apache2:2.4-20.04_beta
+
+RUN sed -i "s@http://.*archive.ubuntu.com@http://repo.huaweicloud.com@g" /etc/apt/sources.list && sed -i "s@http://.*security.ubuntu.com@http://repo.huaweicloud.com@g" /etc/apt/sources.list  && apt-get update
+
+RUN apt-get install uuid-dev gcc g++ cmake make autoconf libtool automake libssl-dev mysql-client libmysqlclient-dev libcurl4-openssl-dev apache2-dev libxml2-dev libzip-dev libidn11-dev -y

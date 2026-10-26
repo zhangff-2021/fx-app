@@ -1,0 +1,131 @@
+#! /bin/sh
+
+### BEGIN INIT INFO
+# Provides:		monitor
+# Required-Start:
+# Required-Stop:
+# Default-Start:	2 3 4 5
+# Default-Stop:		0 1 6
+# Short-Description:	FxDev Monitor.
+### END INIT INFO
+
+set -e
+
+if [ "$(stat -c %d/%i /)" != "$(stat -Lc %d/%i /proc/1/root 2>/dev/null)" ]; then
+        # the devicenumber/inode pair of / is the same as that of
+        # /sbin/init's root, so we're *not* in a chroot and hence
+        # return false.
+	echo "FxDev service cannot be started or stoped under non-root environment"
+        exit 1
+fi
+
+# /etc/init.d/FxDev: start and stop the monitor daemon
+
+test -x /usr/local/FxDev/bin/monitor || exit 0
+
+if [ ! -e /usr/local/FxDev/config/boot.cfg ]; then
+	echo "Warning: FxDev boot config file is not found"
+fi
+
+if [ ! -e /usr/local/FxDev/config/FxDev_log.conf ]; then
+	echo "Warning: FxDev log config file is not found"
+fi
+
+. /lib/lsb/init-functions
+
+export PATH="/usr/local/FxDev/bin:$PATH"
+
+if [ ! -d /corefile ]; then
+	mkdir /corefile
+fi
+
+case "$1" in
+  start)
+	ulimit -c unlimited
+	echo 1 > /proc/sys/kernel/core_uses_pid
+	echo "/corefile/core-%e-%p-%t" > /proc/sys/kernel/core_pattern
+	export ZLOG_PROFILE_ERROR=/tmp/zlog.error.log
+
+	log_daemon_msg "Starting FxDev Service Monitor" "monitor" || true
+	if start-stop-daemon --start --quiet --oknodo --pidfile /usr/local/FxDev/var/run/monitor.pid --exec /usr/local/FxDev/bin/monitor; then
+	    log_end_msg 0 || true
+	else
+	    log_end_msg 1 || true
+	fi
+	;;
+  stop)
+	log_daemon_msg "Stopping FxDev Service Monitor" "monitor" || true
+	if start-stop-daemon --stop --quiet --oknodo --pidfile /usr/local/FxDev/var/run/monitor.pid; then
+	    log_end_msg 0 || true
+	else
+	    log_end_msg 1 || true
+	fi
+	;;
+
+  reload|force-reload)
+	log_daemon_msg "Reloading FxDev Service Monitor's configuration" "monitor" || true
+	if start-stop-daemon --stop --signal 1 --quiet --oknodo --pidfile /usr/local/FxDev/var/run/monitor.pid --exec /usr/local/FxDev/bin/monitor; then
+	    log_end_msg 0 || true
+	else
+	    log_end_msg 1 || true
+	fi
+	;;
+
+  restart)
+	ulimit -c unlimited
+	echo 1 > /proc/sys/kernel/core_uses_pid
+	echo "/corefile/core-%e-%p-%t" > /proc/sys/kernel/core_pattern
+	export ZLOG_PROFILE_ERROR=/tmp/zlog.error.log
+
+	log_daemon_msg "Restarting FxDev Service Monitor" "monitor" || true
+	start-stop-daemon --stop --quiet --oknodo --retry 30 --pidfile /usr/local/FxDev/var/run/monitor.pid
+	if start-stop-daemon --start --quiet --oknodo --pidfile /usr/local/FxDev/var/run/monitor.pid --exec /usr/local/FxDev/bin/monitor; then
+	    log_end_msg 0 || true
+	else
+	    log_end_msg 1 || true
+	fi
+	;;
+
+  try-restart)
+	log_daemon_msg "Restarting FxDev Service Monitor" "monitor" || true
+	RET=0
+	start-stop-daemon --stop --quiet --retry 30 --pidfile /usr/local/FxDev/var/run/monitor.pid || RET="$?"
+	case $RET in
+	    0)
+		if start-stop-daemon --start --quiet --oknodo --pidfile /usr/local/FxDev/var/run/monitor.pid --exec /usr/local/FxDev/bin/monitor; then
+		    log_end_msg 0 || true
+		else
+		    log_end_msg 1 || true
+		fi
+		;;
+	    1)
+		# daemon not running
+		log_progress_msg "(not running)" || true
+		log_end_msg 0 || true
+		;;
+	    *)
+		# failed to stop
+		log_progress_msg "(failed to stop)" || true
+		log_end_msg 1 || true
+		;;
+	esac
+	;;
+
+  status)
+	status_of_proc -p /usr/local/FxDev/var/run/monitor.pid /usr/local/FxDev/bin/monitor FxDevMonit && exit 0 || exit $?
+	;;
+
+  version)
+	cat /usr/local/FxDev/var/run/FxDev_version
+	#ALL_MODULES=`ls -l /usr/local/FxDev/modules/ | tac | awk '/^d/ {print $NF}'`
+	ALL_MODULES=`ls -l /usr/local/FxDev/modules/ | tac | grep "conf" | awk '{print $NF}' | awk -F. '{print $1}'`
+	echo "Installed modules:" $ALL_MODULES
+	;;
+
+  *)
+	log_action_msg "Usage: /etc/init.d/FxDev {start|stop|reload|force-reload|restart|try-restart|status|version}" || true
+	exit 1
+esac
+
+exit 0
+

@@ -1,0 +1,302 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--IVR流程XML-->
+<flow name="机器人IVR流程">
+<voices name="语音">
+<voice label="voice_first_prompt" name="开场提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">您好，这里是兴业银行杭州分行，我行现在推出活期理财产品添利一号，目前七日年化收益率3.1%左右，我给您简单介绍下好吗？</audio></voice>
+<voice label="voice_yes_prompt" name="肯定提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">感谢您的信任，添利一号是一款低风险的理财产品，安全性很好，一万元起购，目前七日年化收益率3.1%左右，您可以登陆兴业银行的网银、手机银行、或者到网点进行办理。您看您需要吗？</audio></prompt>
+<voice label="voice_retain1" name="挽留提示音1"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">是这样的，我们这款活期理财产品流动性高，随存随取，收益稳健、产品性价比非常不错，无任何费用，您做个参考，可以吗？</audio></voice>
+<voice label="voice_retain2" name="挽留提示音2"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">您可以先了解下的，添利一号是我行理财类产品中客户接受度、好评度最高的产品之一，可以同时享受活期的便利，定期的收益，您可以先买一点试试呢？</audio></voice>
+<voice label="voice_success_prompt" name="成功结束提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">感谢您对我行业务的支持，如您有其他疑问可以致电95561咨询，兴业银行祝您生活愉快！再见！</audio></voice>
+<voice label="voice_fail_prompt" name="失败结束提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">没关系的，那等您有这方面需求时不妨多关注一下我们兴业的产品，我们竭诚为您服务，兴业银行祝您生活愉快！再见！</audio></voice>
+<voice label="no_answer_prompt1" name="超时无响应提示音1"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">喂？您好？</audio></voice>
+<voice label="no_answer_prompt2" name="超时无响应提示音2"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">请问您在听吗？</audio></voice>
+<voice label="no_answer_prompt_over" name="超时无响应结束提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">不好意思，这边听不到您的声音，后期再与您联系，兴业银行祝您生活愉快，再见</audio></voice>
+<voice label="no_match_prompt1" name="未匹配提示音1"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">不好意思，您说什么？</audio></voice>
+<voice label="no_match_prompt2" name="未匹配提示音2"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">我这边没听清，您能说的慢一点吗？</audio></voice>
+<voice label="no_match_prompt_over" name="未匹配结束提示音"><audio file_name="/tmp/test.1" size="1024" time_duration="10000" md5hash="12234454">那我改天再联系您，先不打扰您了，兴业银行祝您生活愉快，再见！</audio></voice>
+</voices>
+<variable name="变量">
+</variable>
+<label name="标签">
+</label>
+<Cluster name="聚类">
+<class label="listen_say1_yes" name="肯定中性回答">"叫什么名字？","那个叫啥名字啊？","嗯，那我自己会那个到app里面","就是活期的那个理财了。","哦我明白什么理财的那个","你要推销理财产品是吗","可以","你说","介绍一下嘛","好的","好呀","哪个","哪位","啥子事","说","你谁啊","是","嗯嗯","行","行行行","没问题","是的","欧凯","可以的","好","我需要","正需要","有意愿","欧开","有意向","是想的","对对对","哇","正好","好的呀","好哇","正好嘛","有这个想法","当然","没有问题","完全可以","好吧","也行","也可以","也不错","我觉得还行","请讲","嗯，需要啊","嗯，可以的","嗯，有兴趣","嗯，好","看样子不错","详细说下吧","详细介绍下","详细描述一下","能不能详细描述一下","有兴趣","快介绍","快解释","我还是挺有兴趣的","有点兴趣呢","是有这个意向的","是有这个打算的","有打算啊","昂","额","说说看","介绍一下呢","简单说下我听听","我先听你说","那肯定啊","介绍下","说说呢","先简单了解一下吧","我就是想先简单了解一下","我觉得可以","那你先说下吧，我听听看","我听着你说吧","我在听","蛮好的样子","就这么定了","那就这么滴","这个不错","听起来不错","我考虑好了呀","考虑好了","我考虑考虑","有这个计划","我就是这么想的","正有此意","确实需要","你描述一下","你说我听","是这么个意思","有这个意思","完全没问题","嗯，需要哇","好好好","听说过","我考虑一下","考虑下","哎呦，我考虑一下吧","可以这个可以","啊你说我听","行，那你给我说下","哦，那你说吧","啊了解一下","你说你说呀","你说我听你说","我考虑下再说","再考虑下吧","哦好我知道了","可以可以啊","我暂时考虑一下吧","行好","我有手机银行我一会看一下","啊需要你说","我了解一下吧","我考虑一下好吧","我看一下再说吧","有啊","好啊","恩可以","我看看考虑一下","考虑考虑吧","我想想再说吧","哎我随后再看吧啊","你给我办吧","在准备买","我刚好在找","给我说说大概情况","嗯，最近有","最近有是有这个打算","前段时间是有这个想法的","都有些啥啊","你们家这个不错","听我朋友讲过","我朋友好像就买的这个","考虑考虑","我想想","我再想想","我看看","我再想一下","回去商量下","有时间看看去","还在思考","我再琢磨琢磨","这个我一个人做不了主的啊","我回去商量一下，有需要联系你","我还需要时间考虑一下","想好了给你回复吧","我考虑一下吧","想好了我联系你把","想好了给你打电话","考虑好了我会联系你的","目前在考虑中","能不能再让我想想","我还没有想好","我现在还不能确定","嗯，这个吧","暂时回答不了你","我还要再想清楚了","我现在比较纠结","在观望中","还在看呢","这个我需要时间好好想想","嗯","啊","哦","快说","快放","赶紧的","什么玩意","那啥意思","诶你说","需要再说吧","嗯你说一下","你知道的","你说是啥咋弄呀","哦这个是怎么样的","啥意思你说的这个是","喂","你说怎么啦","推出什么","啊行就觉得嘛你说","什么东西也是","干啥的","哦我知道","呃什么产品","干啥呢","什么产品","嗯啊你说咋啦","哦谢谢","什么业务","产品是啥产品","呃你快点说什么","啥东西呢","好的啥产品吗","哎你给我讲讲说的","再说啥活动","我说你说","什么意思呢你你说吧","什么呀","你说一下我听听","啊好谢谢啊","啊行","好行知道啦啊","考虑参加","你就简单说一下是干啥呢","推荐什么东西","啥活动","要干啥你说","什么活动","嗯是啥东西啊","你说是啥东西","你说大概啥意思啥","哦啥啥业务","嗯嗯怎么啦","嗯快点","你这是咋回事啊","什么什么什么活动","呃你说什么问题","哦谢谢啦好嘞嗯嗯","什么东西你说","怎么用吗怎么回事啊","啊你介绍吧","呃就是说好吧","哦你怎么","干啥","嗯知道了","那啥呢","呃你你那是啥活动","什么什么东西","有什么什么意思啊","那怎么啦","什么东西","你干啥的","什么意思","你就说要做什么","这是什么活动","你说干嘛的","你是怎么个那个","嗯知道","呃你你说这是干啥的","哦那行知道啦","你介绍我听一下吧","喂喂你好你好","什么意思你说","你的意思是干什么的","啥东西你说","办啥","你的是什么意思呢","呃怎么这个","我问你说","嗯是什么意思啊","有需要","你说吧","可以的把","对的","是的呀","就是的呀","挺好","正好准备","是呀","是滴","哦哦那挺不错的","听着还行啊","嗯需要啊","嗯可以的","那行吧","嗯好","可以哦","听起来不错?","对呢","对呀","也对","嗯需要哇","嗯想是想","知道了","清楚清楚","我听到了","清楚明白","明白了","好知道了","好的清楚","听清楚了","我明白了","很清楚了","已经清楚了","哦知道了","嗯明白","听懂了","懂了懂了","嗯懂了","好的嗯","行没问题了","需要","要的","需要啊","要的啊","幺","要啊","好好","OK","中","好来","好咧","那好哇","那好的","行的","那行的","那可以的","嗯哼","行啊","啊好的","哎好的","哎行","晓的了","好滴","行哎","可以哇","考虑啊","当然了","当然考虑","行吧","中中中","哎好谢谢","好中","恩","好，谢谢","哎","成","姓","恩行好嘞","哦好","好嘞好嘞","好可以","哦好虑一下","哦那我考虑一下啊","哦我在听","等一会我看一下吧","诶","啊我都给你考虑考虑","我考虑考虑吧","参加","行好嘞","好一会啊","好的谢谢啊","嗯稍后先看看再说吧","随便都行","啊就这样吧好","恩可以可以","恩好的","这个这个可以","呃","好行那就这样","我行谢谢你啦","我听了我知道了行了","嗯，你说有，有啥情况啊","嗯谢谢","咋啦","我听不懂你的话","行，你说吧，我听着","你烧个题","有什么事的？","哦，是什么东西啊，你说","啊，什么呀","嗯，好的，谢谢。","你说什么货？","你弄啥的？","啥理财了吗？","办理啥东西啊","干啥呢吧","什么港","方便啊","这个是做什么的？","啥东西啊","这个是干啥呢","啊方便","在哪走","那办什么东西啊","现在吗","什么活动啊","干什么的","你这个是什么？","嗯，我没出来是咋回事？","哦，那可以啊","可以了解一下","你大致说一下","你说你啥意思啊","啥你","方便","嗯，你说你说是什么？","我这我不太懂","你刚说是要干个啥呢？","我没听懂","你办什么？","办什么东西","是啥意思啊","你说的我没听明白","啊，方便","那你吃的啥意思","嗯，怎么了，我没听懂","我没听懂，你说的啥意思","好我说","什么东西啊？"</class>
+<class label="listen_say1_no" name="否定回答">"啊，这个不用","嗯，我不需要这方面东西好不好","哦我现在我现在没有理财产品购买","哦不需要谢谢啊","不买谢谢你","不要","不买","不需要","没必要","不怎么样，不买了","不用","别","不行","不可以","没需要","不必了","算了","没有","没打算","没考虑","我不要","算了吧","不麻烦了","没兴趣","不不不","没这个准备","没需求","不必","用不到","不折腾了","不感兴趣","兴趣不大","不存在","没有的事","我没这个需求","真的不麻烦了","现在不需要","不同意","不想","不想要","太麻烦了","别联系了","不用?","用不到?","没这个打算","没意向","没有啊","谢谢，不用了","搞错了吧","谢谢，别再打来了","确实不需要","我看没必要了","没有打算","没有想法","没有意向","没必要了联系了","不怎么样，不要","挂了","我还没有这方面的打算","有什么好需要的","你们莫名其妙吧不要","不好","不相信","完全不需要","完全没兴趣","我不需要这项服务","我不用啦不好意思谢谢您","目前不需要谢谢","我不太需要","我不需要谢谢","我没有这项需求","不太需要","没有没有","再见，真的不需要","不需要，谢谢","不需要不需要","再见不需要谢谢","不需要，再见","谢谢不需要","你说的这个我一点不感兴趣","我现在对这个没有兴趣了","真算了","目前是不需要","不方便不方便","我不方便","我真的不方便","不想了解","没有兴趣","需要的话再说吧，现在不用了","不了解","最近不打算了","暂时不了解吧","没有没有没有","不了吧","不办不办了","没兴趣没兴趣","这个我不需要了吧","没有谢谢","啊不需要","不用了不用了","哦不需要不需要","哎这不需要了","哎我这不需要了","不用了不用了谢谢","哦，我不要那个","哦算了吧","这个不需要哦","啊没有","不好意思我没有","没有兴趣啊谢谢","暂时还不行","谢谢我不需要","不用了我现在不需要","暂时不需要","啊没兴趣啊","算了吧啊","先不了解了","我现在不了解","对这个不感兴趣","暂时没有考虑","不考虑","我说不需要","不用不用不用","这个我暂时不需要","不好意思我不需要","现在没兴趣","对不起我不办","不需要办理","这个不开通了谢谢","嗯没有","不需要谢谢我不用","我就先不办了","这个我没兴趣","暂时先不用了","先暂时不开通了吧","啊我这个不需要","有需要再找你们买","有需要我再联系你们","用不着","算了，不办了","先不要了","先不办了","暂时先不办","我现在不办","暂时先不用","你不用说啦","不用你不用介绍了","不用我这个东西都不参加了啊好","不参加这些活动","啊你不用介绍了","不用了啊我我不用介绍了嗯","哦不介绍","嗯算了嗯","呃不用了现在","我都不参加活动的吧","不介绍了谢谢啊","呃我不参加了","好我不参加了啊好","呃不用了好谢谢","啊不弄不弄这些东西","嗯这不介绍了","存款我这这方面目前没需求","目前没需求","您不用了","哦不用了","现在暂时不需要我","哦现在不行了","不用介绍了","哦算了算了","啊我现在不需要","呃不用啦","不要了","那你不要介绍","呃我我我不需要","呃我不","我也做不成","嗯我不介绍吧我也没啥用","啊不用了啊好谢谢啊嗯","嗯别介绍啦好啦","布介绍了啊好","哦不介绍了我知道了","不用再说了","哦现在不需要吧","不需要你介绍","就算了吧","我暂时没有了哦","嗯嗯嗯我我先不想办","那个在不了解了吧","嗯这个我用不上","哦我现在用不上","我可能不需要","嗯先不需要了谢谢你啊","呃我觉得算了","哦不需要啦","哎呀我不需要","这不介绍吧","不用了我不办理","嗯不介绍了","不需要了","需要了再找你","需要再找你","用了再找你","我不用","不订不订","不定不定","再考虑下","不确定","没这个打算了","没意向了","没准备了","没打算了","不","不是","再见不需要","谢谢，不需要不需要","不需要不需要现在不需要","我们家现在已经不需要了","不麻烦了，不需要了","真的不行","不喜欢这种方式","目前是不需要了","没有的打算","现在不想想这些事情","这个事情现在不想想","不方便","目前不需要","我不听","不是的","暂时不用了吧","不知道呢","我不知道","算了，还是不要了","不用了","以后再说吧","没考虑好","不好确定","再说吧","后面再说","先就这样吧","暂时先放放","这个事情不着急","不用说了","不参加了","这个不需要参与","不参加","啊那算了","下次吧","诶我不能不能不能不能","啊不需要不需要谢谢","暂时不用了","啊我不用了","好好不要了","好不容","好不用","不用参加","我不想参加啊","嗯不考虑考虑","好谢谢啊不用啊","不成呀","不要不要不要这个","不需要啊需要再联系","哦知道了好不用了好","啊不参加好好谢谢啊","我这个不行","这个我不","啊不能谢谢","不考虑了算了啊知道了拜拜","我是暂时不需要的","未有谢谢","我都不用这东西啦","先不用","哦我现在先不用","我不要想","以后以后再弄","我不同意","我好像我不需要","喂你这个不需要","我不用不用不用不用","呃不需要我这个","不需要不用谢谢","暂时不要好吧","呃这个暂时不需要吧","哦那我用不着用不着","嗯，我用我用不着","嗯，不需要了，好谢谢啊","我现在没有没这个方面的需求","哎，不用了，你那个我不用了啊","哦，我不要了","啊呃，工那个不用了吧","不用我，不太需要啊，好好好","哎，不用了","不行啊","哎呀，不要说了","呃，不用这个我","啊，不不要了","不需要谢谢啊","现在暂时还没有这个需求啊","暂时先不用啊，","嗯，暂时不考虑","我现在暂时不需要","呃，这这倒是还不需要","我不要了，别了","我们现在还没有这个想法算了","我暂时不需要","我现在还没考虑这个事呢","没必要介绍","哎呀，我不要","那个不要啊","我现在是没条件存款啊","我还没有这个兴趣","我也不做","我先不，我先不参与","没有必要","呃我我我，我现在不买","嗯现在不想买","请嗯暂时不用吧以后再说","我不用你介绍","你这不算了吧，好吧","哦，好，谢谢，不参加我","嗯，先不需要","哦，不用了","没不不打算现在搞这个理财啊","嗯，我这不不参加了","我要再不买基金了","我也不看不听","不需要谢谢啊，","哎呀我我暂时不考","谢谢我现在没有投资的需求，嗯","这些的就不买了，买了啊","我不买理财","啊，我就不参加了","再不接受了哦","嗯，那个不参加你们这个","我就是呃，没兴趣","行不需要不要了吧","最近我都现在都不买了","哦，现在先先不要了","啊，不用了好了，","嗯不了我我我不打算买","呃，暂时不考虑","嗯，暂时先不考虑了","所以我现在我先暂时不弄这个","啊，我不用了，","嗯理财暂时不能嗯","嗯，好了不不用了","嗯，谢谢了，不参加了","哦，我暂时不参加","嗯，不参加了我","嗯嗯，不参加好，谢谢啊嗯","谢谢啊，我不要啊","不想不想弄好吧","哎呀，我不想买了","我现在不做这个了。","现在肯定没有兴趣啊","哦，不需要了好谢谢你啊，好好","你不用介绍","嗯，我不参加我","啊，这个还没参加啊","好了，不解释了","我是想是我先不不考虑啊","嗯，我不参加了","哦，我最近没这个意向，谢谢","算了吧，我都老了","哎，那现在没有这方面的需求的","这就不介绍了吧","哎，对就不要吧","嗯呃，先先不不接收了，","嗯我暂时还不不需要啊","那没这个想法","我不太去投资","嗯，不用了，好的，谢谢啊","哦，行那就不不用了","哦，我现在不考虑了，谢谢啊","呃，不好意思，我就不了解了","嗯，我现在我暂时不需要啊","哦，暂时不用了","嗯，我不办了","哎呀，我不办不好意思啊","但是先不办了","那就那个先算了吧啊","不需要了啊，不需要啊","嗯，不考虑了吧","嗯，不需要了，不需要了我","哎，不办了","嗯，我先不用了哦哦","哦，我不需要了解了，","呃那个不必要考虑","哎呀我现在暂时不需要","不需要谢谢"</class>
+</Cluster>
+<questions name="问题库">	
+</questions>
+<noanswernodetree name="超时无响应处理">
+    <node action="Comp" label="no_answer_compare_start" name="超时无响应处理比较1">
+        <parm>
+            <Value1>[no_answer_compare_value]</Value1>
+            <Value2>1</Value2>
+        </parm>
+        <event>
+            <Equal>no_answer_compare2</Equal>
+	    <Greater>no_answer_compare2</Greater>
+            <Less>no_answer_play1</Less>
+        </event>
+        <setVar>
+            <name>[no_answer_compare_node_label]</name>
+            <value>[last_play_node_label]</value>
+        </setVar>
+    </node>
+    <node action="Play" label="no_answer_play1" name="超时无响应提示音1">
+        <parm>
+            <VoiceId>no_answer_prompt1</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>[no_answer_compare_node_label]</PlayFinished>
+        </event>
+        <setVar>
+            <name>[no_answer_compare_value]</name>
+            <value>1</value>
+        </setVar>
+    </node>
+    <node action="Comp" label="no_answer_compare2" name="超时无响应处理比较2">
+        <parm>
+            <Value1>[no_answer_compare_value]</Value1>
+            <Value2>2</Value2>
+        </parm>
+        <event>
+            <Equal>no_answer_play_over</Equal>
+	    <Greater>no_answer_play_over</Greater>
+            <Less>no_answer_play2</Less>
+        </event>
+    </node>
+    <node action="Play" label="no_answer_play2" name="超时无响应提示音2">
+        <parm>
+            <VoiceId>no_answer_prompt2</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>[no_answer_compare_node_label]</PlayFinished>
+        </event>
+        <setVar>
+            <name>[no_answer_compare_value]</name>
+            <value>2</value>
+        </setVar>
+    </node>
+    <node action="Play" label="no_answer_play_over" name="超时无响应结束提示音">
+        <parm>
+            <VoiceId>no_answer_prompt_over</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>ivr_over</PlayFinished>
+        </event>
+    </node>	
+</noanswernodetree>
+<nomatchnodetree name="未匹配节点处理">
+    <node action="Comp" label="no_match_compare_start" name="未匹配处理比较1">
+        <parm>
+            <Value1>[no_match_compare_value]</Value1>
+            <Value2>1</Value2>
+        </parm>
+        <event>
+            <Equal>no_match_compare2</Equal>
+	    <Greater>no_match_compare2</Greater>
+            <Less>no_match_play1</Less>
+        </event>
+        <setVar>
+            <name>[no_match_compare_node_label]</name>
+            <value>[last_play_node_label]</value>
+        </setVar>
+    </node>
+    <node action="Play" label="no_match_play1" name="未匹配提示音1">
+        <parm>
+            <VoiceId>no_match_prompt1</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>[no_match_compare_node_label]</PlayFinished>
+        </event>
+        <setVar>
+            <name>[no_match_compare_value]</name>
+            <value>1</value>
+        </setVar>
+    </node>
+    <node action="Comp" label="no_match_compare2" name="未匹配处理比较2">
+        <parm>
+            <Value1>[no_match_compare_value]</Value1>
+            <Value2>2</Value2>
+        </parm>
+        <event>
+            <Equal>no_match_play_over</Equal>
+	    <Greater>no_match_play_over</Greater>
+            <Less>no_match_play2</Less>
+        </event>
+    </node>
+    <node action="Play" label="no_match_play2" name="未匹配提示音2">
+        <parm>
+            <VoiceId>no_match_prompt2</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>[no_match_compare_node_label]</PlayFinished>
+        </event>
+        <setVar>
+            <name>[no_match_compare_value]</name>
+            <value>2</value>
+        </setVar>
+    </node>
+    <node action="Play" label="no_match_play_over" name="未匹配结束提示音">
+        <parm>
+            <VoiceId>no_match_prompt_over</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>ivr_over</PlayFinished>
+        </event>
+    </node>	
+</nomatchnodetree>
+<nodetree>
+    <node action="Start" label="ivr_start" name="流程开始">
+        <event>
+            <IvrStarted>voice_first_play</IvrStarted>
+        </event>
+    </node>
+    <node action="Play" label="voice_first_play" name="语音播报">
+        <parm>
+	    <VoiceId>voice_first_prompt</VoiceId>
+            <AllowSayTerminated>1</AllowSayTerminated>
+        </parm>
+        <event>
+            <PlayFinished>listen_say1</PlayFinished>
+            <SayTerminated>listen_say1</SayTerminated>
+        </event>
+    </node>
+    <node action="Listen" label="listen_say1" name="听话">
+        <parm>
+            <TimeDuration>5</TimeDuration>
+        </parm>
+        <event>
+            <TimeOut>no_answer_compare_start</TimeOut>
+            <NotMatch>no_match_compare_start</NotMatch>
+        </event>
+        <class label="listen_say1_yes" name="肯定中性回答">compare_yes1</class>
+        <class label="listen_say1_no" name="否定回答">compare_no1</class>
+    </node>
+    <node action="Comp" label="compare_yes1" name="比较1">
+        <parm>
+            <Value1>[tmp_sign_1]</Value1>
+            <Value2>1</Value2>
+        </parm>
+        <event>
+            <Equal>voice_success_play_over</Equal>
+	    <Greater>voice_success_play_over</Greater>
+            <Less>voice_yes_play</Less>
+        </event>
+    </node>
+    <node action="Play" label="voice_yes_play" name="提示音">
+        <parm>
+            <VoiceId>voice_yes_prompt</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>listen_say2</PlayFinished>
+            <SayTerminated>listen_say2</SayTerminated>
+        </event>
+        <setVar>
+            <name>[tmp_sign_1]</name>
+            <value>1</value>
+        </setVar>
+    </node>
+    <node action="Listen" label="listen_say2" name="听话2">
+        <parm>
+            <TimeDuration>5</TimeDuration>
+            <AllowSayTerminated>1</AllowSayTerminated>
+        </parm>
+        <event>
+            <TimeOut>no_answer_compare_start</TimeOut>
+            <NotMatch>no_match_compare_start</NotMatch>
+        </event>
+        <class label="listen_say2_yes" name="肯定中性回答">voice_success_play_over</class>
+        <class label="listen_say2_no" name="否定回答">compare_no1</class>
+    </node>
+    <node action="Comp" label="compare_no1" name="比较否定1">
+        <parm>
+            <Value1>[tmp_sign_2]</Value1>
+            <Value2>1</Value2>
+        </parm>
+        <event>
+            <Equal>compare_no2</Equal>
+	    <Greater>compare_no2</Greater>
+            <Less>voice_no_play1</Less>
+        </event>
+    </node>
+    <node action="Play" label="voice_no_play1" name="提示音">
+        <parm>
+            <VoiceId>voice_retain1</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>listen_say3</PlayFinished>
+            <SayTerminated>listen_say3</SayTerminated>
+        </event>
+        <setVar>
+            <name>[tmp_sign_2]</name>
+            <value>1</value>
+        </setVar>
+    </node>
+    <node action="Listen" label="listen_say3" name="听话2">
+        <parm>
+            <TimeDuration>5</TimeDuration>
+            <AllowSayTerminated>1</AllowSayTerminated>
+        </parm>
+        <event>
+            <TimeOut>no_answer_compare_start</TimeOut>
+            <NotMatch>no_match_compare_start</NotMatch>
+        </event>
+        <class label="listen_say2_yes" name="肯定中性回答">compare_yes1</class>
+        <class label="listen_say2_no" name="否定回答"></class>
+    </node>
+    <node action="Comp" label="compare_no2" name="比较否定2">
+        <parm>
+            <Value1>[tmp_sign_3]</Value1>
+            <Value2>1</Value2>
+        </parm>
+        <event>
+            <Equal>voice_fail_play_over</Equal>
+	    <Greater>voice_fail_play_over</Greater>
+            <Less>voice_no_play2</Less>
+        </event>
+    </node>
+    <node action="Play" label="voice_no_play2" name="提示音">
+        <parm>
+            <VoiceId>voice_retain2</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>listen_say4</PlayFinished>
+            <SayTerminated>listen_say4</SayTerminated>
+        </event>
+        <setVar>
+            <name>[tmp_sign_3]</name>
+            <value>1</value>
+        </setVar>
+    </node>
+    <node action="Listen" label="listen_say4" name="听话2">
+        <parm>
+            <TimeDuration>5</TimeDuration>
+            <AllowSayTerminated>1</AllowSayTerminated>
+        </parm>
+        <event>
+            <TimeOut>no_answer_compare_start</TimeOut>
+            <NotMatch>no_match_compare_start</NotMatch>
+        </event>
+        <class label="listen_say2_yes" name="肯定中性回答">compare_yes1</class>
+        <class label="listen_say2_no" name="否定回答">voice_fail_play_over</class>
+    </node>
+    <node action="Play" label="voice_success_play_over" name="成功结束提示音">
+        <parm>
+            <VoiceId>voice_success_prompt</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>ivr_over</PlayFinished>
+        </event>
+    </node>
+    <node action="Play" label="voice_fail_play_over" name="失败结束提示音">
+        <parm>
+            <VoiceId>voice_fail_prompt</VoiceId>
+        </parm>
+        <event>
+            <PlayFinished>ivr_over</PlayFinished>
+        </event>
+    </node>
+    <node action="Over" label="ivr_over" name="流程结束">
+    </node>
+</nodetree>   
+</flow>

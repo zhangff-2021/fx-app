@@ -1,0 +1,24 @@
+#
+# Makefile
+# 
+
+BUILD_PATH= ./LogApi ./ConfigApi ./DbApi ./DbEncapApi ./CallcenterMQ ./RedisApi ./HttpApi ./AesCryptoApi
+
+all:
+	@echo "#######################################################"
+	@echo "#  Building libraries......  #"
+	@echo "#######################################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi; done
+
+install: 
+	@echo "#######################################################"
+	@echo "#  Installing libraries......#"
+	@echo "#######################################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+clean:
+	@echo "#######################################################"
+	@echo "#  Cleaning libraries......  #"
+	@echo "#######################################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi clean; done
+

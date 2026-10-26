@@ -1,0 +1,8 @@
+<configuration name="redis.conf" description="mod_redis Configuration">
+  <settings>
+    <param name="host" value="127.0.0.1"/>
+    <param name="port" value="9900"/>
+    <param name="password" value="fxPbx_2019"/>
+    <param name="timeout" value="10000"/>
+  </settings>
+</configuration>

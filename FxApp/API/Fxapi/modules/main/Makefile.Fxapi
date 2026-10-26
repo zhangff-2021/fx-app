@@ -1,0 +1,32 @@
+#
+INCLUDE=-I../include -I../../include -I/usr/include/libxml2 -I$(FX_INSTALL_PATH)include -I/usr/include/mysql
+LIBRARY_DIR=-L/usr/lib/x86_64-linux-gnu -L$(FX_INSTALL_PATH)lib
+LIBRARY=-lxml2 -lModBaseApi \
+	 -lRedisApi -lCommonRedisApi -lhiredis \
+	 -lDbEncapApi -lCommonDbApi -lDbApi ${MYSQL_LIB} -lm -ldl -lConfigApi -lCommonBaseCommChannel -lCommonHttpClientApi -ljson-c -lLogApi -lcurl -lssl -lcrypto -lrt -lidn -lz -lzip -ldl -lzlog -lpthread
+
+all :
+	@echo "#############################################"
+	@echo "#  Building modules main ......   #"
+	@echo "#############################################"	
+	apxs -c -D_DB_MYSQL $(INCLUDE) $(LIBRARY_DIR) $(LIBRARY) mod_api.c mod_function.c
+	
+install:
+	@echo "#############################################"
+	@echo "#  Installing modules main ...... #"
+	@echo "#############################################"
+	echo "LoadModule api_module /usr/local/FxDev/modules/Api$(FX_RELEASE_DATE)/mod_api.so" > Api.conf
+	echo "<Location \"/Api$(FX_RELEASE_DATE)\">" >> Api.conf
+	echo "    SetHandler Api$(FX_RELEASE_DATE)" >> Api.conf
+	echo "</Location>" >> Api.conf
+	install -c -d $(FX_INSTALL_PATH)modules/Api$(FX_RELEASE_DATE)
+	install -c -p Api.conf $(FX_INSTALL_PATH)modules
+	install -c -p .libs/*.so $(FX_INSTALL_PATH)modules/Api$(FX_RELEASE_DATE)
+
+clean:
+	@echo "#############################################"
+	@echo "#  Cleaning modules main ......   #"
+	@echo "#############################################"
+	rm -f *.la *.lo *.slo
+	rm -fr .libs
+	rm -f *.conf

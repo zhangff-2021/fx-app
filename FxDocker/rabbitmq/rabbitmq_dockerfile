@@ -1,0 +1,10 @@
+FROM rabbitmq:3.8.9-management
+
+COPY ./rabbitmq_docker_start.sh /scripts/
+COPY ./rabbitmq_docker_stop.sh /scripts/
+
+RUN rabbitmq-plugins enable rabbitmq_tracing
+#RUN rabbitmqctl add_vhost test
+#RUN rabbitmqctl add_user test jackFx_2019
+#RUN rabbitmqctl set_permissions -p "test" test ".*" ".*" ".*"
+#RUN rabbitmqctl set_user_tags test administrator

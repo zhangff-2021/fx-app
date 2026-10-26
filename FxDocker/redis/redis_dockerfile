@@ -1,0 +1,10 @@
+FROM redis:4.0.0
+
+RUN mkdir -p /var/redis/9900
+RUN mkdir -p /var/run/redis
+
+COPY ./redis.conf /etc/redis/
+COPY ./redis_docker_start.sh /scripts/
+COPY ./redis_docker_stop.sh /scripts/
+CMD ["redis-server","/etc/redis/redis.conf"]
+

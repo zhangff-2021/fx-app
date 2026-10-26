@@ -1,0 +1,27 @@
+#
+# Makefile for common
+# 
+
+
+BUILD_PATH=./BaseDbApi ./BaseCommChannel ./BaseHashTable ./ThreadPool ./BaseRedisApi ./BaseRbTree ./BaseTimer ./BaseMq ./BaseHttpClientApi
+
+all:
+	@echo "#########################################"
+	@echo "#  Building common libraries ......     #"
+	@echo "#########################################"
+	install -c -p include/*.h $(FX_INSTALL_PATH)include
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi; done
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+install: 
+	@echo "#########################################"
+	@echo "#  Installing common libraries ......   #"
+	@echo "#########################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi install; done
+
+clean:
+	@echo "#########################################"
+	@echo "#  Cleaning common libraries ......     #"
+	@echo "#########################################"
+	set -e; for i in $(BUILD_PATH); do $(MAKE) -C $$i -f Makefile.Fxapi clean; done
+

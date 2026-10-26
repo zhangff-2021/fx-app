@@ -1,0 +1,103 @@
+{
+"name": "预测式外呼流程",
+"nodetree":[
+          {
+                    "action": "Start",
+                    "label": "default_ivr_start",
+                    "name": "默认流程开始",
+                    "event": {
+                              "IvrStarted": "default_play"
+                    }
+          },
+          {
+                    "action": "Play",
+                    "label": "default_play",
+                    "name": "默认呼入欢迎提示音",
+                    "parm": {
+                              "VoiceId": "[default_voice_prompt]",
+                              "AllowDigitTerminated": "1"
+                    },
+                    "event": {
+                              "PlayFinished": "default_to_group",
+                              "DigitTerminated": "default_digit"
+                    }
+          },
+          {
+                    "action": "Digit",
+                    "label": "default_digit",
+                    "name": "默认收号",
+                    "parm": {
+                              "TimeDuration": "5",
+                              "DigitNum": "1",
+                    },
+                    "event": {
+                              "TimeOut": "default_to_group",
+                              "GetFinished": "default_to_group"
+                    }
+          },
+          {
+                    "action": "ToGroup",
+                    "label": "default_to_group",
+                    "name": "默认转组",
+                    "parm": {
+                              "Gid": "[default_gid]"
+                    },
+                    "event": {
+                              "TransFinished": "default_ivr_over",
+                              "AllBusySeat": "default_all_busy_play",
+                              "QueueTimeOut": "default_queue_timeout_play",
+                              "NoAnswerSeat": "default_no_answer_play",
+                              "RingTimeout": "default_ring_timeout_play"
+                    }
+          },
+          {
+                    "action": "Play",
+                    "label": "default_all_busy_play",
+                    "name": "默认坐席全忙提示音",
+                    "parm": {
+                              "VoiceId": "[default_all_busy_prompt]"
+                    },
+                    "event": {
+                              "PlayFinished": "default_ivr_over"
+                    }
+          },
+          {
+                    "action": "Play",
+                    "label": "default_queue_timeout_play",
+                    "name": "默认排队超时提示音",
+                    "parm": {
+                              "VoiceId": "[default_queue_timeout_prompt]"
+                    },
+                    "event": {
+                              "PlayFinished": "default_ivr_over"
+                    }
+          },
+          {
+                    "action": "Play",
+                    "label": "default_no_answer_play",
+                    "name": "默认无坐席响应提示音",
+                    "parm": {
+                              "VoiceId": "[default_no_answer_prompt]"
+                    },
+                    "event": {
+                              "PlayFinished": "default_ivr_over"
+                    }
+          },
+          {
+                    "action": "Play",
+                    "label": "default_ring_timeout_play",
+                    "name": "默认提示音",
+                    "parm": {
+                              "VoiceId": "[default_ring_timeout_prompt]"
+                    },
+                    "event": {
+                              "PlayFinished": "default_ivr_over"
+                    }
+          },
+          {
+                    "action": "Over",
+                    "label": "default_ivr_over",
+                    "name": "流程结束"
+          }
+]
+}

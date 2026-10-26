@@ -1,0 +1,27 @@
+#
+# Makefile for thread pool
+
+CC = gcc
+INCLUDE_PATH=-I../include
+LIBRARY_PATH=
+
+OBJECTS = thread_pool.o
+TARGETS	= libTheadPool.a
+
+all : $(TARGETS)
+
+$(TARGETS) : $(OBJECTS)
+	ar rc $@ $?
+	ranlib $@
+
+.c.o:
+	$(CC) -c -fPIC -Wall -W -Wundef -Wno-long-long -O3 $(MYSQL_CFLAGS) $(INCLUDE_PATH) $< -o $@
+
+install:
+	install -c -d $(FX_INSTALL_PATH)include/
+	install -c -d $(FX_INSTALL_PATH)lib/
+	install -c -p $(TARGETS) $(FX_INSTALL_PATH)lib/
+	install -c -p *.h $(FX_INSTALL_PATH)include/
+
+clean:
+	rm -f $(TARGETS) $(OBJECTS)

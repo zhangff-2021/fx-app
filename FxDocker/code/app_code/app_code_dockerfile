@@ -1,0 +1,3 @@
+FROM centos:7.4.1708
+
+RUN yum -y install net-tools vim svn redhat-lsb make gcc cmake ntp libuuid-devel libtool libcurl-devel openssl-devel libxml2-devel libidn-devel libzip-devel autoconf automake libtool mysql-devel e2fsprogs-devel ncurses-devel

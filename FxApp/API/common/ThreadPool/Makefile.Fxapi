@@ -1,0 +1,17 @@
+all:
+	@echo "############################################"
+	@echo "#  Building thread pool api ......         #"
+	@echo "############################################"
+	make -f Makefile.linux;
+
+install:
+	@echo "############################################"
+	@echo "#  Installing thread pool api ......       #"
+	@echo "############################################"
+	make -f Makefile.linux install;
+
+clean:
+	@echo "############################################"
+	@echo "#  Cleaning thread pool api ......         #"
+	@echo "############################################"
+	make -f Makefile.linux clean;

@@ -1,0 +1,23 @@
+<configuration name="hiredis.conf" description="mod_hiredis">
+  <profiles>
+    <profile name="default">
+      <connections>
+	<connection name="primary">
+	  <param name="hostname" value="127.0.0.1"/>
+	  <param name="password" value="fxPbx_2019"/>
+	  <param name="port" value="9900"/>
+	  <param name="timeout_ms" value="500"/>
+	</connection>
+	<connection name="secondary">
+	  <param name="hostname" value="127.0.0.1"/>
+	  <param name="password" value="fxPbx_2019"/>
+	  <param name="port" value="9900"/>
+	  <param name="timeout_ms" value="500"/>
+	</connection>
+      </connections>
+      <params>
+	<param name="ignore-connect-fail" value="true"/>
+      </params>
+    </profile>
+  </profiles>
+</configuration>

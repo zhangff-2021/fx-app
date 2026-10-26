@@ -1,0 +1,14 @@
+FROM mysql:5.7
+
+ENV MYSQL_ROOT_PASSWORD="fxPbx_2019"
+ENV MYSQL_ROOT_HOST=localhost
+
+COPY database/fx_dev_db.sql /docker-entrypoint-initdb.d/00_fx_dev_db.sql
+COPY database/test_fx_dev_db.sql /docker-entrypoint-initdb.d/00_test_fx_dev_db.sql
+
+COPY my.cnf /etc/mysql/
+
+COPY mysql_docker_start.sh /scripts/
+COPY mysql_docker_stop.sh /scripts/
+
+RUN sed -i 's/--comments//g' /usr/local/bin/docker-entrypoint.sh

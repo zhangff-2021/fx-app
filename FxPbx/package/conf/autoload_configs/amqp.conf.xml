@@ -1,0 +1,158 @@
+<configuration name="amqp.conf" description="mod_amqp">
+  <producers>
+    <profile name="fsProducers">
+      <connections>
+	<connection name="primary">
+	  <param name="hostname" value="172.16.190.133"/>
+	  <param name="virtualhost" value="/"/>
+	  <param name="username" value="test"/>
+	  <param name="password" value="jackFx_2019"/>
+	  <param name="port" value="5672"/>
+	  <param name="heartbeat" value="65"/>
+	</connection>
+	<connection name="secondary">
+	  <param name="hostname" value="172.16.190.133"/>
+	  <param name="virtualhost" value="/"/>
+	  <param name="username" value="test"/>
+	  <param name="password" value="jackFx_2019"/>
+	  <param name="port" value="5672"/>
+	  <param name="heartbeat" value="65"/>
+	</connection>
+      </connections>
+      <params>
+	<param name="exchange-name" value="G_CAP_0"/>
+	<param name="exchange-type" value="direct"/>
+	<param name="circuit_breaker_ms" value="10000"/>
+	<param name="reconnect_interval_ms" value="1000"/>
+	<param name="send_queue_size" value="5000"/>
+	<param name="enable_fallback_format_fields" value="1"/>
+        <param name="content-type" value="text/plain"/>
+
+	<!-- The routing key is made from the format string, using the header values in the event specified in the format_fields.-->
+	<!-- Fields that are prefixed with a # are treated as literals rather than doing a header lookup -->
+	<param name="format_fields" value="#FreeSWITCH,FreeSWITCH-Hostname,Event-Name,Event-Subclass,Unique-ID"/>
+
+	<!-- If enable_fallback_format_fields is enabled, then you can | separate event headers, and if the first does not exist
+	     then the system will check additional configured header values.
+	-->
+	<!-- <param name="format_fields" value="#FreeSWITCH,FreeSWITCH-Hostname|#Unknown,Event-Name,Event-Subclass,Unique-ID"/> -->
+
+	<!-- <param name="event_filter" value="SWITCH_EVENT_CHANNEL_CALLSTATE,SWITCH_EVENT_HEARTBEAT,SWITCH_EVENT_DTMF"/> -->
+        <param name="event_filter" value="SWITCH_EVENT_ALL"/>
+	<!--    <param name="event_filter" value="SWITCH_EVENT_CHANNEL_CREATE,SWITCH_EVENT_CHANNEL_DESTROY,SWITCH_EVENT_HEARTBEAT,SWITCH_EVENT_DTMF"/> -->
+      </params>
+    </profile>
+  </producers>
+  <commands>
+    <profile name="FSGlobalCommands">
+      <connections>
+	<connection name="primary">
+	  <param name="hostname" value="172.16.190.133"/>
+	  <param name="virtualhost" value="/"/>
+	  <param name="username" value="test"/>
+	  <param name="password" value="jackFx_2019"/>
+	  <param name="port" value="5672"/>
+	  <param name="heartbeat" value="65"/>
+	</connection>
+      </connections>
+      <params>
+	<param name="exchange-name" value="G_FSC_0"/>
+        <param name="queue-name" value="G_FSC_0"/>
+	<param name="binding_key" value="G_FSC_0"/>
+	<param name="reconnect_interval_ms" value="10000"/>
+      </params>
+    </profile>
+    <profile name="FSSpecCommands-0">
+      <connections>
+        <connection name="primary">
+          <param name="hostname" value="172.16.190.133"/>
+          <param name="virtualhost" value="/"/>
+          <param name="username" value="test"/>
+          <param name="password" value="jackFx_2019"/>
+          <param name="port" value="5672"/>
+          <param name="heartbeat" value="65"/>
+        </connection>
+      </connections>
+      <params>
+        <param name="exchange-name" value="S_FSC0_0_"/>
+	      <param name="queue-name" value="S_FSC0_0_"/>
+        <param name="binding_key" value="S_FSC0_0_"/>
+        <param name="reconnect_interval_ms" value="10000"/>
+      </params>
+    </profile>
+     <profile name="FSSpecCommands-1">
+      <connections>
+        <connection name="primary">
+          <param name="hostname" value="172.16.190.133"/>
+          <param name="virtualhost" value="/"/>
+          <param name="username" value="test"/>
+          <param name="password" value="jackFx_2019"/>
+          <param name="port" value="5672"/>
+          <param name="heartbeat" value="65"/>
+        </connection>
+      </connections>
+      <params>
+        <param name="exchange-name" value="S_FSC1_0_"/>
+        <param name="queue-name" value="S_FSC1_0_"/>
+        <param name="binding_key" value="S_FSC1_0_"/>
+        <param name="reconnect_interval_ms" value="10000"/>
+      </params>
+    </profile>
+     <profile name="FSSpecCommands-2">
+      <connections>
+        <connection name="primary">
+          <param name="hostname" value="172.16.190.133"/>
+          <param name="virtualhost" value="/"/>
+          <param name="username" value="test"/>
+          <param name="password" value="jackFx_2019"/>
+          <param name="port" value="5672"/>
+          <param name="heartbeat" value="65"/>
+        </connection>
+      </connections>
+      <params>
+        <param name="exchange-name" value="S_FSC2_0_"/>
+        <param name="queue-name" value="S_FSC2_0_"/>
+        <param name="binding_key" value="S_FSC2_0_"/>
+        <param name="reconnect_interval_ms" value="10000"/>
+      </params>
+    </profile>
+    <profile name="FSSpecCommands-3">
+      <connections>
+        <connection name="primary">
+          <param name="hostname" value="172.16.190.133"/>
+          <param name="virtualhost" value="/"/>
+          <param name="username" value="test"/>
+          <param name="password" value="jackFx_2019"/>
+          <param name="port" value="5672"/>
+          <param name="heartbeat" value="65"/>
+        </connection>
+      </connections>
+      <params>
+        <param name="exchange-name" value="S_FSC3_0_"/>
+        <param name="queue-name" value="S_FSC3_0_"/>
+        <param name="binding_key" value="S_FSC3_0_"/>
+        <param name="reconnect_interval_ms" value="10000"/>
+      </params>
+    </profile>
+  </commands>
+  <logging>
+    <profile name="fsCommands">
+      <connections>
+	<connection name="primary">
+	  <param name="hostname" value="172.16.190.133"/>
+	  <param name="virtualhost" value="/"/>
+	  <param name="username" value="test"/>
+	  <param name="password" value="jackFx_2019"/>
+	  <param name="port" value="5672"/>
+	  <param name="heartbeat" value="65"/>
+	</connection>
+      </connections>
+      <params>
+	<param name="exchange-name" value="G_FSL_0"/>
+	<param name="send_queue_size" value="5000"/>
+	<param name="reconnect_interval_ms" value="1000"/>
+	<param name="log-levels" value="debug,info,notice,warning,err,crit,alert"/>
+      </params>
+    </profile>
+  </logging>
+</configuration>

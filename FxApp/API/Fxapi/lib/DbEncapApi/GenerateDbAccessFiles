@@ -1,0 +1,337 @@
+#!/bin/sh
+# notes: script for generaton proto-type source file for DbAccess.
+#
+
+Access_Func_Name=$1
+if [ -z "$Access_Func_Name" ]; then
+	echo "No database function name inputed!!!"
+	exit 1
+fi
+
+ACCESS_TYPE_MACRO=DB_ACCESS_TYPE_${Access_Func_Name}
+C_SOURCE_FILE=DbAccess${Access_Func_Name}Encapsulation.c
+HEADER_FILE=DbAccess${Access_Func_Name}Encapsulation.h
+SERVER_SOURCE_FILE=DbAccess${Access_Func_Name}.c
+SERVER_HEADER_FILE=DbAccess${Access_Func_Name}.h
+
+if [ -f $C_SOURCE_FILE ]; then
+	echo "Souce file" $C_SOURCE_FILE "is existed, please change a function name"
+	exit 1
+fi
+
+if [ -f $HEADER_FILE ]; then
+	echo "Header file" $HEADER_FILE "is existed, please change a function name"
+	exit 1
+fi
+
+echo "Generating source file: ${C_SOURCE_FILE} ......"
+
+Client_Request_Param_Name=${Access_Func_Name}_REQUEST_PARAM
+Client_Request_Encap_Func_Name=DbClientChannel${Access_Func_Name}RequestJson
+Client_Parse_Response_Json_Func_Name=DbClientChannel${Access_Func_Name}ParseResponseJson
+Client_Api_Func_Name=DbChannel${Access_Func_Name}
+Server_Parse_Requst_Func_Name=DbServerChannel${Access_Func_Name}ParseRequestJson
+Server_Create_Resonse_Func_Name=DbServerChannel${Access_Func_Name}CreateResponseJson
+Server_Api_Func_Name=DbServerChannel${Access_Func_Name}
+
+echo "/*" > $C_SOURCE_FILE
+echo " *  Source file for DbAccess function ${Access_Func_Name}: ${C_SOURCE_FILE}" >> $C_SOURCE_FILE
+echo " */" >> $C_SOURCE_FILE
+echo "#include <string.h>" >> $C_SOURCE_FILE
+echo "#include <errno.h>" >> $C_SOURCE_FILE
+echo "#include \"json-c/json.h\"" >> $C_SOURCE_FILE
+echo "#include \"json-c/json_object_private.h\"" >> $C_SOURCE_FILE
+echo "#include \"EmicBaseCommChannel.h\"" >> $C_SOURCE_FILE
+echo "#include \"DbAccessEncapsulation.h\"" >> $C_SOURCE_FILE
+echo "#include \"DbAccessJsonParse.h\"" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "/*" >> $C_SOURCE_FILE
+echo " *  After the source and header files is generated, please modify source code" >> $C_SOURCE_FILE
+echo " *  according to the following steps:" >> $C_SOURCE_FILE
+echo " *  1) Add a new definition for DB_ACCESS_REQUEST_TYPE in DbAccessEncapsulation.h: " >> $C_SOURCE_FILE
+echo "          ${ACCESS_TYPE_MACRO}," >> $C_SOURCE_FILE
+echo " *  2) Add new header file included in DbAccessEncapsulation.h and DbAccessJsonParse.h:" >> $C_SOURCE_FILE
+echo "          #include \"${HEADER_FILE}\"" >> $C_SOURCE_FILE
+echo " *  3) Add a new line in JsonOperationArray in DbAccessEncapsulationServer.c:" >> $C_SOURCE_FILE
+echo "          {${ACCESS_TYPE_MACRO},  &${Server_Parse_Requst_Func_Name},  &${Server_Create_Resonse_Func_Name}}," >> $C_SOURCE_FILE
+echo " *     if no response data, can be changed like following:" >> $C_SOURCE_FILE
+echo "          {${ACCESS_TYPE_MACRO},  &${Server_Parse_Requst_Func_Name},  NULL}," >> $C_SOURCE_FILE
+echo " *  4) Move files ${SERVER_SOURCE_FILE} and ${SERVER_HEADER_FILE}" >> $C_SOURCE_FILE
+echo " *     to EmicallDev/DbAccessModule directory." >> $C_SOURCE_FILE
+echo " *  5) Add new file included in DbAccessThread.c:" >> $C_SOURCE_FILE
+echo "          #include \"${SERVER_HEADER_FILE}\"" >> $C_SOURCE_FILE
+echo " *  6) Add a case statement in function DatabaseAccessRequestAndResponse: " >> $C_SOURCE_FILE
+echo "          case ${ACCESS_TYPE_MACRO}:" >> $C_SOURCE_FILE
+echo "              ret = ${Server_Api_Func_Name}(pDb, src_data, ret_data, ret_len);" >> $C_SOURCE_FILE
+echo "              break;" >> $C_SOURCE_FILE
+echo "              " >> $C_SOURCE_FILE
+echo " *  7) Add real database access code in ${Server_Api_Func_Name}" >> $C_SOURCE_FILE
+echo " *  8) Add request/response encap/parse code in ${C_SOURCE_FILE}," >> $C_SOURCE_FILE
+echo " *     and add real input/putput parameters in ${Client_Api_Func_Name}" >> $C_SOURCE_FILE
+echo " *  9) Modify makefile in EmicallDev/lib/DbEncapApi and EmicallDev/DbAccessModule" >> $C_SOURCE_FILE
+echo " *     to add new source files into compiling script" >> $C_SOURCE_FILE
+echo " */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "/*  1) Static functon for Client request data encapsuation(json) */" >> $C_SOURCE_FILE
+echo "static int ${Client_Request_Encap_Func_Name}(${Client_Request_Param_Name} *param, char **request_json)" >> $C_SOURCE_FILE
+echo "{" >> $C_SOURCE_FILE
+echo "    char *string = NULL;" >> $C_SOURCE_FILE
+echo "    struct json_object *request_object = NULL;" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    if(NULL == param || NULL == request_json) " >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"Invalid argument\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    request_object = (struct json_object *)json_object_new_object();" >> $C_SOURCE_FILE
+echo "    if (NULL == request_object)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"json_object_new_object error\");" >> $C_SOURCE_FILE
+echo "        return DB_ACCESS_ERROR_CODE_CREATE_REQUEST_JSON_FAILED;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Add detailed data into request_object here */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Add detailed data into request_object, end */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    string = EmicStrdup(json_object_to_json_string(request_object));" >> $C_SOURCE_FILE
+echo "    if(NULL == string)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"EmicStrdup  error\");" >> $C_SOURCE_FILE
+echo "        json_object_put(request_object);" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_MEMORY_ALLOC_FAILED;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    emi_sys_log(LOG_LEVEL_TRACE, DB_ACCESS_JSON_PRASE, \"${Client_Request_Encap_Func_Name} : %s\", string);" >> $C_SOURCE_FILE
+echo "    *request_json = string;" >> $C_SOURCE_FILE
+echo "    json_object_put(request_object);" >> $C_SOURCE_FILE
+echo "    return 0;" >> $C_SOURCE_FILE
+echo "}" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+
+echo "/*  2) Static function for response data parsing, if no json response returned, it is useless. */" >> $C_SOURCE_FILE
+echo "static int ${Client_Parse_Response_Json_Func_Name}(char *response_data/*, Add return parameter here.... */)" >> $C_SOURCE_FILE
+echo "{" >> $C_SOURCE_FILE
+echo "    struct json_object *respond_object = NULL;" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    if(NULL == response_data/* || return parameter check. */)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"Invalid argument\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    emi_sys_log(LOG_LEVEL_TRACE, DB_ACCESS_JSON_PRASE, \"${Client_Parse_Response_Json_Func_Name} : %s\", response_data);" >> $C_SOURCE_FILE
+echo "    respond_object = (struct json_object *)json_tokener_parse(response_data);" >> $C_SOURCE_FILE
+echo "    if (is_error(respond_object))" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"json_tokener_parse error: %s\", response_data);" >> $C_SOURCE_FILE
+echo "        return DB_ACCESS_ERROR_CODE_RESPONSE_JSON_INVALID;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Parse response detail here. */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Parse response detail, end */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    json_object_put(respond_object);" >> $C_SOURCE_FILE
+echo "    return 0;" >> $C_SOURCE_FILE
+echo "}" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+
+echo "/*  3) DbChannel Api function called by other modules. */" >> $C_SOURCE_FILE
+echo "int ${Client_Api_Func_Name}(int index/*, input/output parameters.....*/)" >> $C_SOURCE_FILE
+echo "{" >> $C_SOURCE_FILE
+echo "    int ret;" >> $C_SOURCE_FILE
+echo "    int response_len = 0;" >> $C_SOURCE_FILE
+echo "    char *request_json = NULL;" >> $C_SOURCE_FILE
+echo "    DB_ACCESS_RESPONSE_DATA *response = NULL;" >> $C_SOURCE_FILE
+echo "    ${Client_Request_Param_Name} param;" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Check input/output parameter and create request param here. */" >> $C_SOURCE_FILE
+echo "    if(0/* should be replaced. */)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"Invalid argument\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Check input/output parameter create request param. end */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    ret = ${Client_Request_Encap_Func_Name}(&param, &request_json);" >> $C_SOURCE_FILE
+echo "    if(0 != ret)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_ENCAPSULATION_CLIENT," >> $C_SOURCE_FILE
+echo "                    \"${Client_Request_Encap_Func_Name} failed, ret=%d\", ret);" >> $C_SOURCE_FILE
+echo "        return ret;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    ret = DbChannelConnectToServer(index, ${ACCESS_TYPE_MACRO}," >> $C_SOURCE_FILE
+echo "                                   request_json, &response, &response_len);" >> $C_SOURCE_FILE
+echo "    if(ret == DB_RET_NO_ERROR)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        ret = response->ret_code;" >> $C_SOURCE_FILE
+echo "#if 0" >> $C_SOURCE_FILE
+echo "        /* Parse response data here if it exists */" >> $C_SOURCE_FILE
+echo "        if(response->ret_code == DB_RET_NO_ERROR)" >> $C_SOURCE_FILE
+echo "        {" >> $C_SOURCE_FILE
+echo "            ret = ${Client_Parse_Response_Json_Func_Name}(response->response_data/*, output parameter*/);" >> $C_SOURCE_FILE
+echo "            if(ret != DB_RET_NO_ERROR)" >> $C_SOURCE_FILE
+echo "            {" >> $C_SOURCE_FILE
+echo "                emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_ENCAPSULATION_CLIENT," >> $C_SOURCE_FILE
+echo "                            \"${Client_Parse_Response_Json_Func_Name}, ret=%d\", ret);" >> $C_SOURCE_FILE
+echo "            }" >> $C_SOURCE_FILE
+echo "        }" >> $C_SOURCE_FILE
+echo "#endif" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    FREE_IF_NOT_NULL(request_json);" >> $C_SOURCE_FILE
+echo "    FREE_IF_NOT_NULL(response);" >> $C_SOURCE_FILE
+echo "    return ret;" >> $C_SOURCE_FILE
+echo "}" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+
+echo "/*  4) Request data parsing function in server end. */" >> $C_SOURCE_FILE
+echo "int ${Server_Parse_Requst_Func_Name}(char *request_data, char **src_data, int *src_len)" >> $C_SOURCE_FILE
+echo "{" >> $C_SOURCE_FILE
+echo "    int ret = 0;" >> $C_SOURCE_FILE
+echo "    char *string = NULL;" >> $C_SOURCE_FILE
+echo "    struct json_object *request_object = NULL;" >> $C_SOURCE_FILE
+echo "    struct json_object *obj = NULL;" >> $C_SOURCE_FILE
+echo "    ${Client_Request_Param_Name} *param = NULL;" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    if(NULL == request_data || NULL == src_data || NULL == src_len)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"Invalid argument\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    emi_sys_log(LOG_LEVEL_TRACE, DB_ACCESS_JSON_PRASE, \"${Server_Parse_Requst_Func_Name} : %s\", request_data);" >> $C_SOURCE_FILE
+echo "    param = (${Client_Request_Param_Name} *)EmicMalloc(sizeof(${Client_Request_Param_Name}));" >> $C_SOURCE_FILE
+echo "    if (NULL == param)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"EmicMalloc failed\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_MEMORY_ALLOC_FAILED;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    request_object = json_tokener_parse(request_data);" >> $C_SOURCE_FILE
+echo "    if (is_error(request_object))" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"json_tokener_parse error: %s\", request_data);" >> $C_SOURCE_FILE
+echo "        FREE_IF_NOT_NULL(param);" >> $C_SOURCE_FILE
+echo "        return DB_ACCESS_ERROR_CODE_REQUEST_JSON_INVALID;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Parse request detail here. */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Parse request detail, end */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    *src_data = (char *)param;" >> $C_SOURCE_FILE
+echo "    *src_len = sizeof(${Client_Request_Param_Name});" >> $C_SOURCE_FILE
+echo "    json_object_put(request_object);" >> $C_SOURCE_FILE
+echo "    return 0;" >> $C_SOURCE_FILE
+echo "}" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+
+echo "/*  5) Server Response Json Encap function, if no response data returned, it is useless */" >> $C_SOURCE_FILE
+echo "int ${Server_Create_Resonse_Func_Name}(char *respond_data, char **ret_data, int *ret_len)" >> $C_SOURCE_FILE
+echo "{" >> $C_SOURCE_FILE
+echo "    struct json_object *respond_object = NULL;" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    if(NULL == respond_data || NULL == ret_data || NULL ==ret_len)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"Invalid argument\");" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    respond_object = (struct json_object *)json_object_new_object();" >> $C_SOURCE_FILE
+echo "    if(NULL == respond_object)" >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"json_object_new_object  error\");" >> $C_SOURCE_FILE
+echo "        return DB_ACCESS_ERROR_CODE_CREATE_RESPONSE_JSON_FAILED;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Add sub-objects into respond_object from respond_data here. */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    /* Add sub-objects into respond_object from respond_data, end. */" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    *ret_data = EmicStrdup(json_object_to_json_string(respond_object));" >> $C_SOURCE_FILE
+echo "    if(NULL == *ret_data) " >> $C_SOURCE_FILE
+echo "    {" >> $C_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_JSON_PRASE, \"EmicStrdup  error\");" >> $C_SOURCE_FILE
+echo "        json_object_put(respond_object);" >> $C_SOURCE_FILE
+echo "        return DB_ERROR_CODE_MEMORY_ALLOC_FAILED;" >> $C_SOURCE_FILE
+echo "    }" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+echo "    emi_sys_log(LOG_LEVEL_TRACE, DB_ACCESS_JSON_PRASE, \"${Server_Create_Resonse_Func_Name} : %s\", *ret_data);" >> $C_SOURCE_FILE
+echo "    *ret_len  = strlen(*ret_data) + 1;" >> $C_SOURCE_FILE
+echo "    json_object_put(respond_object);" >> $C_SOURCE_FILE
+echo "    return 0;" >> $C_SOURCE_FILE
+echo "}" >> $C_SOURCE_FILE
+echo "" >> $C_SOURCE_FILE
+
+echo "Generating header file: ${HEADER_FILE} ......"
+echo "/*" > $HEADER_FILE
+echo " *  Header file for DbAccess function ${Access_Func_Name}: ${HEADER_FILE}" >> $HEADER_FILE
+echo " *  Should be included by DbAccessEncapsulation.h and DbAccessJsonParse.h." >> $HEADER_FILE
+echo " */" >> $HEADER_FILE
+echo "#ifndef __DB_ACCESS_${Access_Func_Name}_ENCAPSULATION_H__" >> $HEADER_FILE
+echo "#define __DB_ACCESS_${Access_Func_Name}_ENCAPSULATION_H__" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+echo "#include \"EmicallDevBaseDefinition.h\"" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+echo "typedef struct" >> $HEADER_FILE
+echo "{" >> $HEADER_FILE
+echo "    /* Define parameters in this struct */" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+echo "} ${Client_Request_Param_Name};" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+echo "int ${Client_Api_Func_Name}(int index/*, input/output parameters.....*/);" >> $HEADER_FILE
+echo "int ${Server_Parse_Requst_Func_Name}(char *request_data, char **src_data, int *src_len);" >> $HEADER_FILE
+echo "int ${Server_Create_Resonse_Func_Name}(char *respond_data, char **ret_data, int *ret_len);" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+echo "#endif" >> $HEADER_FILE
+echo "" >> $HEADER_FILE
+
+
+echo "Generating server source file: ${SERVER_SOURCE_FILE} ......"
+echo "/*" > $SERVER_SOURCE_FILE
+echo " *  Server source file for DbAccess function ${Access_Func_Name}: ${SERVER_SOURCE_FILE}" >> $SERVER_SOURCE_FILE
+echo " */" >> $SERVER_SOURCE_FILE
+echo "#include \"DbAccessThread.h\"" >> $SERVER_SOURCE_FILE
+echo "#include \"DbAccessEncapsulation.h\"" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "int ${Server_Api_Func_Name}(MYSQL *pDb, char *src_data, char **ret_data, int *ret_len)" >> $SERVER_SOURCE_FILE
+echo "{" >> $SERVER_SOURCE_FILE
+echo "    int ret;" >> $SERVER_SOURCE_FILE
+echo "    ${Client_Request_Param_Name} *request = (${Client_Request_Param_Name} *)src_data;" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "    if(NULL == pDb || NULL == request || NULL == ret_data || NULL == ret_len)" >> $SERVER_SOURCE_FILE
+echo "    {" >> $SERVER_SOURCE_FILE
+echo "        emi_sys_log(LOG_LEVEL_ERROR, DB_ACCESS_THREAD_NAME, \"Invalid parameter\");" >> $SERVER_SOURCE_FILE
+echo "        return DB_ERROR_CODE_INVALID_ARGUMENT;" >> $SERVER_SOURCE_FILE
+echo "    }" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "    /* Add code for database access. */" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "    /* Add code for database access, end */" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "    /* set ret_data and ret_len value, if no response, they call be all NULL */" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+echo "    return ret;" >> $SERVER_SOURCE_FILE
+echo "}" >> $SERVER_SOURCE_FILE
+echo "" >> $SERVER_SOURCE_FILE
+
+echo "Generating server header file: ${SERVER_HEADER_FILE} ......"
+echo "/*" > $SERVER_HEADER_FILE
+echo " *  Server header file for DbAccess function ${Access_Func_Name}: ${SERVER_HEADER_FILE}" >> $SERVER_HEADER_FILE
+echo " */" >> $SERVER_HEADER_FILE
+echo "#ifndef __DB_ACCESS_${Access_Func_Name}_H__" >> $SERVER_HEADER_FILE
+echo "#define __DB_ACCESS_${Access_Func_Name}_H__" >> $SERVER_HEADER_FILE
+echo "" >> $SERVER_HEADER_FILE
+echo "#include \"db_api.h\"" >> $SERVER_HEADER_FILE
+echo "" >> $SERVER_HEADER_FILE
+echo "int ${Server_Api_Func_Name}(MYSQL *pDb, char *src_data, char **ret_data, int *ret_len);" >> $SERVER_HEADER_FILE
+echo "" >> $SERVER_HEADER_FILE
+echo "#endif" >> $SERVER_HEADER_FILE
+echo "" >> $SERVER_HEADER_FILE
+

@@ -1,0 +1,13 @@
+﻿<configuration name="ai_stream.conf.xml" description="AI Stream Module">
+  <settings>
+    <param name="lws-log-level" value="3"/>
+    <param name="connect-timeout-ms" value="10000"/>
+    <param name="reconnect-initial-ms" value="500"/>
+    <param name="reconnect-max-ms" value="30000"/>
+    <param name="max-buffer-ms" value="2000"/>
+    <param name="max-frame-bytes" value="8192"/>
+    <param name="tls-allow-self-signed" value="false"/>
+    <param name="tls-skip-hostname-check" value="false"/>
+    <param name="tls-ca-file" value="/etc/pki/tls/certs/ca-bundle.crt"/>
+  </settings>
+</configuration>

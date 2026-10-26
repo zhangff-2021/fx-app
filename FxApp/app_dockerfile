@@ -1,0 +1,54 @@
+FROM centos:7.4.1708
+ENV WORK_DIR /usr/local/FxDev
+RUN mkdir -p $WORK_DIR
+
+RUN echo "Asia/shanghai" > /etc/timezone
+RUN rm -f /etc/localtime;ln -s /usr/share/zoneinfo/Asia/Shanghai /etc/localtime
+
+COPY package/librabbitmq.so.4.2.0 /usr/lib64
+
+RUN ln -s /usr/lib64/librabbitmq.so.4.2.0 /usr/lib64/librabbitmq.so
+RUN ln -s /usr/lib64/librabbitmq.so.4.2.0 /usr/lib64/librabbitmq.so.4
+
+COPY package/libmysqlclient.so.18.0.0 /usr/lib64
+RUN ln -s /usr/lib64/libmysqlclient.so.18.0.0 /usr/lib64/libmysqlclient.so.18
+RUN ln -s /usr/lib64/libmysqlclient.so.18.0.0 /usr/lib64/libmysqlclient.so
+COPY package/my.cnf /etc/my.cnf
+
+RUN mkdir -p $WORK_DIR/bin
+COPY API/Fxapi/Fxapi_load_1.0/bin $WORK_DIR/bin
+COPY API/Fxapi/Fxapi_load_1.0/script/start.sh $WORK_DIR/bin/start.sh
+
+RUN mkdir -p $WORK_DIR/lib
+COPY API/Fxapi/Fxapi_load_1.0/lib/libjson-c.so.2.0.1 $WORK_DIR/lib/libjson-c.so.2.0.1
+COPY API/Fxapi/Fxapi_load_1.0/lib/libzlog.so.1.1  $WORK_DIR/lib/libzlog.so.1.1 
+RUN ln -s $WORK_DIR/lib/libjson-c.so.2.0.1 $WORK_DIR/lib/libjson-c.so.2
+RUN ln -s $WORK_DIR/lib/libjson-c.so.2.0.1 $WORK_DIR/lib/libjson-c.so
+RUN ln -s $WORK_DIR/lib/libzlog.so.1.1 $WORK_DIR/lib/libzlog.so.1
+RUN ln -s $WORK_DIR/lib/libzlog.so.1.1 $WORK_DIR/lib/libzlog.so
+
+RUN mkdir -p $WORK_DIR/config
+COPY API/Fxapi/Fxapi_load_1.0/config/boot.cfg        $WORK_DIR/config/boot.cfg 
+COPY API/Fxapi/Fxapi_load_1.0/config/FxDev_log.conf  $WORK_DIR/config/FxDev_log.conf
+COPY API/Fxapi/Fxapi_load_1.0/config/ld_FxDev.conf   $WORK_DIR/config/ld_FxDev.conf
+COPY API/Fxapi/Fxapi_load_1.0/config/apache2.conf    $WORK_DIR/config/apache2.conf
+COPY API/Fxapi/Fxapi_load_1.0/config/ssl.conf        $WORK_DIR/config/ssl.conf
+
+RUN install -c -p $WORK_DIR/config/ld_FxDev.conf /etc/ld.so.conf.d/
+RUN /sbin/ldconfig
+
+RUN mkdir -p $WORK_DIR/var
+RUN mkdir -p $WORK_DIR/var/run
+RUN mkdir -p $WORK_DIR/var/log
+
+RUN mkdir -p $WORK_DIR/comm
+RUN mkdir -p $WORK_DIR/comm/nlp
+RUN mkdir -p $WORK_DIR/comm/api
+
+#RUN mkdir -p $WORK_DIR/modules
+#COPY API/Fxapi/Fxapi_load_1.0/modules $WORK_DIR/modules
+#RUN mkdir -p $WORK_DIR/www
+
+RUN chmod a+x $WORK_DIR/bin/start.sh
+
+CMD ["/bin/bash","/usr/local/FxDev/bin/start.sh"]

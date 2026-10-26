@@ -1,0 +1,28 @@
+#
+# Makefile for db api
+#
+
+CC = gcc
+INCLUDE_PATH=-I../include
+LIBRARY_PATH=
+
+OBJECTS = db_api.o 
+TARGETS	= libCommonDbApi.a
+
+all : $(TARGETS)
+
+$(TARGETS): $(OBJECTS)
+	ar rc $@ $?
+	ranlib $@
+
+.c.o:
+	$(CC) -c -std=c99 -pedantic -D_DB_MYSQL -fPIC -Wall -W -Wundef -Wno-long-long -O3 $(MYSQL_CFLAGS) $(INCLUDE_PATH) $< -o $@
+
+install:
+	install -c -d $(FX_INSTALL_PATH)include/
+	install -c -d $(FX_INSTALL_PATH)lib/
+	install -c -p $(TARGETS) $(FX_INSTALL_PATH)lib/
+	install -c -p *.h $(FX_INSTALL_PATH)include/
+
+clean:
+	rm -f $(TARGETS) $(OBJECTS)
