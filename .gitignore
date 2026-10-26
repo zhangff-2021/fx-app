@@ -50,3 +50,15 @@ runtime/
 .idea/
 .vscode/
 *.sublime-workspace
+
+# ---------- 环境与密钥配置（含真实口令，禁止提交） ----------
+.env
+.env.*
+!.env.example
+
+# ---------- 构建产物 / 缓存 / 内部目录 ----------
+.workbuddy-ai/
+__pycache__/
+*.pyc
+*.pyo
+*.bak

@@ -1,0 +1,16 @@
+services:
+  fxweb-frontend:
+    build: ./frontend
+    network_mode: host
+    depends_on:
+      - fxweb-backend
+
+  fxweb-backend:
+    build: ./backend
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      - IVR_CONFIG_DIR=/app/ivr_configs
+    volumes:
+      - ../FxApp/IVR:/app/ivr_configs:ro
